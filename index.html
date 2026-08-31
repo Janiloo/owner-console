@@ -244,13 +244,24 @@
 
   <script>
     (() => {
-      const root = document.getElementById('owner-console-flow');
-      const content = root.querySelector('[data-content]');
-      const title = root.querySelector('[data-title]');
-      const subtitle = root.querySelector('[data-subtitle]');
-      let approvalState = 'waiting';
+      try {
+        const root = document.getElementById('owner-console-flow');
+        if (!root) {
+          console.error('Root element not found');
+          return;
+        }
+        const content = root.querySelector('[data-content]');
+        const title = root.querySelector('[data-title]');
+        const subtitle = root.querySelector('[data-subtitle]');
+        
+        if (!content || !title || !subtitle) {
+          console.error('Required elements not found', { content, title, subtitle });
+          return;
+        }
+        
+        let approvalState = 'waiting';
 
-      const icon = (name) => `<i data-lucide="${name}" aria-hidden="true"></i>`;
+        const icon = (name) => `<i data-lucide="${name}" aria-hidden="true"></i>`;
 
       const screens = {
         today: () => ({
@@ -374,12 +385,28 @@
       };
 
       function render(name) {
-        const screen = screens[name]();
-        title.textContent = screen.title;
-        subtitle.textContent = screen.subtitle;
-        content.innerHTML = screen.body;
-        root.querySelectorAll('[data-screen]').forEach(button => button.setAttribute('aria-selected', button.dataset.screen === name ? 'true' : 'false'));
-        if (window.lucide) window.lucide.createIcons({ attrs: { width: 16, height: 16 } });
+        try {
+          if (!screens[name]) {
+            console.error('Screen not found:', name);
+            return;
+          }
+          const screen = screens[name]();
+          if (!screen || !screen.body) {
+            console.error('Screen data missing:', name, screen);
+            return;
+          }
+          title.textContent = screen.title;
+          subtitle.textContent = screen.subtitle;
+          content.innerHTML = screen.body;
+          root.querySelectorAll('[data-screen]').forEach(button => button.setAttribute('aria-selected', button.dataset.screen === name ? 'true' : 'false'));
+          
+          // Load lucide icons if available
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons({ attrs: { width: 16, height: 16 } });
+          }
+        } catch (e) {
+          console.error('Error rendering screen:', name, e);
+        }
       }
 
       root.addEventListener('click', (event) => {
@@ -399,7 +426,16 @@
         render('tasks');
       });
 
-      render('today');
+        try {
+          render('today');
+          console.log('Console initialized successfully');
+        } catch (e) {
+          console.error('Failed to initialize console:', e);
+          content.innerHTML = '<div style="color: red; padding: 20px;">Error initializing console. Check browser console for details.</div>';
+        }
+      } catch (e) {
+        console.error('Fatal error in console:', e);
+      }
     })();
   </script>
 </div>
