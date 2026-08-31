@@ -5,21 +5,404 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sander AI - Owner Console</title>
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 20px;
+      background: light-dark(#f5f5f5, #0a0e14);
+      min-height: 100vh;
+    }
+  </style>
 </head>
-<body style="margin: 0; padding: 20px; background: light-dark(#f5f5f5, #0a0e14); min-height: 100vh;">
-  <div id="app"></div>
+<body>
+
+<div id="owner-console-flow">
+  <style>
+    #owner-console-flow {
+      --oc-bg: light-dark(#eef2f6, #0d131a);
+      --oc-shell: light-dark(#ffffff, #151d27);
+      --oc-sidebar: light-dark(#10263f, #0a111a);
+      --oc-sidebar-text: light-dark(#dce8f4, #dce8f4);
+      --oc-sidebar-muted: light-dark(#93a9bd, #93a9bd);
+      --oc-text: light-dark(#172231, #edf3f8);
+      --oc-muted: light-dark(#657385, #9cabb9);
+      --oc-line: light-dark(#dce3ea, #2d3946);
+      --oc-panel: light-dark(#ffffff, #18222d);
+      --oc-soft: light-dark(#f3f6f9, #101923);
+      --oc-blue: light-dark(#2563eb, #6ea0ff);
+      --oc-blue-soft: light-dark(#e8f0ff, #172a48);
+      --oc-green: light-dark(#16794a, #65d59a);
+      --oc-green-soft: light-dark(#e7f7ee, #133227);
+      --oc-amber: light-dark(#9a5b0a, #f5bf65);
+      --oc-amber-soft: light-dark(#fff4da, #352817);
+      --oc-red: light-dark(#b33434, #ff8e8e);
+      color: var(--oc-text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: transparent;
+      width: 100%;
+    }
+    #owner-console-flow * { box-sizing: border-box; }
+    #owner-console-flow .oc-window {
+      display: grid;
+      grid-template-columns: 184px minmax(0, 1fr);
+      min-height: 650px;
+      overflow: hidden;
+      background: var(--oc-shell);
+      border: 1px solid var(--oc-line);
+      border-radius: 16px;
+      box-shadow: 0 18px 50px color-mix(in srgb, var(--oc-text) 12%, transparent);
+    }
+    #owner-console-flow .oc-side {
+      background: var(--oc-sidebar);
+      color: var(--oc-sidebar-text);
+      padding: 20px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    #owner-console-flow .oc-brand { padding: 0 8px; }
+    #owner-console-flow .oc-brand strong { display: block; font-size: 16px; font-weight: 500; }
+    #owner-console-flow .oc-brand span { display: block; color: var(--oc-sidebar-muted); font-size: 12px; margin-top: 3px; }
+    #owner-console-flow .oc-nav { display: grid; gap: 4px; }
+    #owner-console-flow .oc-nav button {
+      width: 100%;
+      min-height: 40px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--oc-sidebar-text);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+    }
+    #owner-console-flow .oc-nav button[aria-selected="true"] { background: color-mix(in srgb, white 15%, transparent); }
+    #owner-console-flow .oc-nav svg { flex: 0 0 auto; }
+    #owner-console-flow .oc-owner { margin-top: auto; padding: 12px 8px 2px; border-top: 1px solid color-mix(in srgb, white 16%, transparent); }
+    #owner-console-flow .oc-owner strong { display: block; font-size: 13px; font-weight: 500; }
+    #owner-console-flow .oc-owner span { color: var(--oc-sidebar-muted); font-size: 11px; }
+    #owner-console-flow .oc-main { min-width: 0; background: var(--oc-bg); }
+    #owner-console-flow .oc-top {
+      min-height: 68px;
+      padding: 14px 22px;
+      background: var(--oc-shell);
+      border-bottom: 1px solid var(--oc-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    #owner-console-flow .oc-top h1 { margin: 0; font-size: 19px; font-weight: 500; }
+    #owner-console-flow .oc-top p { margin: 3px 0 0; color: var(--oc-muted); font-size: 12px; }
+    #owner-console-flow .oc-health { display: flex; align-items: center; gap: 7px; color: var(--oc-green); font-size: 12px; white-space: nowrap; }
+    #owner-console-flow .oc-health::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    #owner-console-flow .oc-content { padding: 22px; }
+    #owner-console-flow .oc-stack { display: grid; gap: 16px; }
+    #owner-console-flow .oc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    #owner-console-flow .oc-panel {
+      background: var(--oc-panel);
+      border: 1px solid var(--oc-line);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    #owner-console-flow .oc-panel h2, #owner-console-flow .oc-panel h3 { margin: 0; font-weight: 500; }
+    #owner-console-flow .oc-panel h2 { font-size: 15px; }
+    #owner-console-flow .oc-panel h3 { font-size: 14px; }
+    #owner-console-flow .oc-panel p { color: var(--oc-muted); margin: 5px 0 0; font-size: 12px; line-height: 1.5; }
+    #owner-console-flow .oc-ask { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 14px; }
+    #owner-console-flow .oc-ask input {
+      min-width: 0;
+      min-height: 42px;
+      border: 1px solid var(--oc-line);
+      border-radius: 9px;
+      background: var(--oc-soft);
+      color: var(--oc-text);
+      padding: 9px 12px;
+      font: inherit;
+      font-size: 14px;
+    }
+    #owner-console-flow .oc-action {
+      min-height: 40px;
+      border: 1px solid var(--oc-line);
+      border-radius: 9px;
+      background: var(--oc-panel);
+      color: var(--oc-text);
+      padding: 9px 13px;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    #owner-console-flow .oc-action-primary { background: var(--oc-blue); border-color: var(--oc-blue); color: white; }
+    #owner-console-flow .oc-action-approve { background: var(--oc-green); border-color: var(--oc-green); color: light-dark(white, #07160f); }
+    #owner-console-flow .oc-action-reject { color: var(--oc-red); }
+    #owner-console-flow .oc-stat strong { display: block; margin-top: 11px; font-size: 25px; font-weight: 500; }
+    #owner-console-flow .oc-stat span { color: var(--oc-muted); font-size: 12px; }
+    #owner-console-flow .oc-list { display: grid; margin-top: 12px; }
+    #owner-console-flow .oc-row {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 0;
+      border-top: 1px solid var(--oc-line);
+    }
+    #owner-console-flow .oc-row:first-child { border-top: 0; }
+    #owner-console-flow .oc-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: var(--oc-blue-soft);
+      color: var(--oc-blue);
+    }
+    #owner-console-flow .oc-row strong { display: block; font-size: 13px; font-weight: 500; }
+    #owner-console-flow .oc-row small { display: block; color: var(--oc-muted); font-size: 11px; margin-top: 3px; }
+    #owner-console-flow .oc-tag { border-radius: 999px; padding: 5px 8px; font-size: 11px; white-space: nowrap; }
+    #owner-console-flow .oc-tag-running { background: var(--oc-blue-soft); color: var(--oc-blue); }
+    #owner-console-flow .oc-tag-waiting { background: var(--oc-amber-soft); color: var(--oc-amber); }
+    #owner-console-flow .oc-tag-done { background: var(--oc-green-soft); color: var(--oc-green); }
+    #owner-console-flow .oc-detail { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(230px, .65fr); gap: 14px; }
+    #owner-console-flow .oc-draft {
+      margin-top: 12px;
+      background: var(--oc-soft);
+      border: 1px solid var(--oc-line);
+      border-radius: 9px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    #owner-console-flow .oc-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    #owner-console-flow .oc-facts { display: grid; gap: 10px; margin-top: 12px; }
+    #owner-console-flow .oc-fact { padding-bottom: 10px; border-bottom: 1px solid var(--oc-line); }
+    #owner-console-flow .oc-fact:last-child { border-bottom: 0; padding-bottom: 0; }
+    #owner-console-flow .oc-fact span { color: var(--oc-muted); font-size: 11px; display: block; }
+    #owner-console-flow .oc-fact strong { font-size: 13px; font-weight: 500; display: block; margin-top: 3px; }
+    #owner-console-flow .oc-memory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    #owner-console-flow .oc-memory-item { display: flex; gap: 12px; align-items: flex-start; }
+    #owner-console-flow .oc-memory-item .oc-icon { flex: 0 0 auto; }
+    #owner-console-flow .oc-permission { color: var(--oc-muted); font-size: 11px; margin-top: 8px; }
+    #owner-console-flow .oc-flow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+    #owner-console-flow .oc-flow span { background: var(--oc-soft); border-radius: 7px; padding: 7px 9px; font-size: 11px; }
+    #owner-console-flow .oc-flow b { color: var(--oc-muted); font-weight: 400; }
+    #owner-console-flow .oc-steps { display: grid; margin-top: 12px; }
+    #owner-console-flow .oc-step { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 9px; align-items: start; padding: 10px 0; border-top: 1px solid var(--oc-line); }
+    #owner-console-flow .oc-step:first-child { border-top: 0; }
+    #owner-console-flow .oc-step-number { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--oc-green-soft); color: var(--oc-green); font-size: 11px; }
+    #owner-console-flow .oc-step strong { display: block; font-size: 12px; font-weight: 500; }
+    #owner-console-flow .oc-step small { display: block; color: var(--oc-muted); font-size: 11px; margin-top: 2px; }
+    #owner-console-flow .oc-step time { color: var(--oc-muted); font-size: 11px; white-space: nowrap; }
+    #owner-console-flow .oc-compare { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch; margin-top: 14px; }
+    #owner-console-flow .oc-compare-item { background: var(--oc-soft); border-radius: 10px; padding: 14px; }
+    #owner-console-flow .oc-compare-item strong { display: block; font-size: 14px; font-weight: 500; }
+    #owner-console-flow .oc-compare-item span { display: block; color: var(--oc-muted); font-size: 12px; line-height: 1.5; margin-top: 6px; }
+    #owner-console-flow .oc-not-equal { align-self: center; font-size: 22px; color: var(--oc-muted); }
+    #owner-console-flow .oc-meter { height: 8px; border-radius: 999px; background: var(--oc-soft); overflow: hidden; margin-top: 10px; }
+    #owner-console-flow .oc-meter span { display: block; height: 100%; width: 38%; background: var(--oc-blue); border-radius: inherit; }
+    #owner-console-flow .oc-empty { color: var(--oc-muted); padding: 28px 0; text-align: center; font-size: 13px; }
+    @media (max-width: 680px) {
+      #owner-console-flow .oc-window { grid-template-columns: 1fr; }
+      #owner-console-flow .oc-side { padding: 12px; gap: 10px; }
+      #owner-console-flow .oc-brand, #owner-console-flow .oc-owner { display: none; }
+      #owner-console-flow .oc-nav { grid-template-columns: repeat(4, 1fr); }
+      #owner-console-flow .oc-nav button { justify-content: center; padding: 9px 4px; font-size: 11px; gap: 4px; flex-direction: column; }
+      #owner-console-flow .oc-content { padding: 14px; }
+      #owner-console-flow .oc-grid, #owner-console-flow .oc-detail, #owner-console-flow .oc-memory, #owner-console-flow .oc-compare { grid-template-columns: 1fr; }
+      #owner-console-flow .oc-not-equal { text-align: center; }
+      #owner-console-flow .oc-top { padding: 12px 14px; }
+      #owner-console-flow .oc-ask { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <section class="oc-window" aria-label="Sander AI owner console mockup">
+    <aside class="oc-side">
+      <div class="oc-brand"><strong>Sander AI</strong><span>Owner console</span></div>
+      <nav class="oc-nav" aria-label="Owner console screens">
+        <button type="button" data-screen="today" aria-selected="true"><i data-lucide="home" aria-hidden="true"></i>Today</button>
+        <button type="button" data-screen="tasks" aria-selected="false"><i data-lucide="list-checks" aria-hidden="true"></i>Tasks</button>
+        <button type="button" data-screen="approvals" aria-selected="false"><i data-lucide="shield-check" aria-hidden="true"></i>Approvals</button>
+        <button type="button" data-screen="automations" aria-selected="false"><i data-lucide="repeat-2" aria-hidden="true"></i>Automations</button>
+        <button type="button" data-screen="activity" aria-selected="false"><i data-lucide="activity" aria-hidden="true"></i>Activity</button>
+        <button type="button" data-screen="agents" aria-selected="false"><i data-lucide="bot" aria-hidden="true"></i>Agents</button>
+        <button type="button" data-screen="knowledge" aria-selected="false"><i data-lucide="brain" aria-hidden="true"></i>Knowledge</button>
+        <button type="button" data-screen="settings" aria-selected="false"><i data-lucide="settings" aria-hidden="true"></i>Settings</button>
+      </nav>
+      <div class="oc-owner"><strong>Sander</strong><span>System owner</span></div>
+    </aside>
+
+    <main class="oc-main">
+      <header class="oc-top">
+        <div><h1 data-title>Good morning, Sander</h1><p data-subtitle>Here is what your AI team is doing.</p></div>
+        <div class="oc-health">All systems healthy</div>
+      </header>
+      <div class="oc-content" data-content aria-live="polite"></div>
+    </main>
+  </section>
+
   <script>
-    // Load owner-console.html content
-    fetch('owner-console.html')
-      .then(response => response.text())
-      .then(html => {
-        document.getElementById('app').innerHTML = html;
-        if (window.lucide) window.lucide.createIcons();
-      })
-      .catch(err => {
-        document.getElementById('app').innerHTML = '<p style="color: red;">Error loading console. <a href="owner-console.html">Click here to open it directly.</a></p>';
-        console.error('Failed to load owner-console.html:', err);
+    (() => {
+      const root = document.getElementById('owner-console-flow');
+      const content = root.querySelector('[data-content]');
+      const title = root.querySelector('[data-title]');
+      const subtitle = root.querySelector('[data-subtitle]');
+      let approvalState = 'waiting';
+
+      const icon = (name) => `<i data-lucide="${name}" aria-hidden="true"></i>`;
+
+      const screens = {
+        today: () => ({
+          title: 'Good morning, Sander',
+          subtitle: 'Here is what your AI team is doing.',
+          body: `<div class="oc-stack">
+            <section class="oc-panel">
+              <h2>What would you like done?</h2>
+              <p>Describe the result. The system chooses the agent, model and approved tools.</p>
+              <form class="oc-ask" data-task-form>
+                <input aria-label="New task" value="Draft a follow-up for the Rivera property inquiry" />
+                <button class="oc-action oc-action-primary" type="submit">Create task</button>
+              </form>
+            </section>
+            <div class="oc-grid">
+              <section class="oc-panel oc-stat"><h3>Running now</h3><strong>2</strong><span>Research and listing work</span></section>
+              <section class="oc-panel oc-stat"><h3>Needs approval</h3><strong>1</strong><span>Email is ready to review</span></section>
+              <section class="oc-panel oc-stat"><h3>Completed today</h3><strong>7</strong><span>No failed tasks</span></section>
+            </div>
+            <section class="oc-panel"><h2>Current work</h2><div class="oc-list">
+              <div class="oc-row"><div class="oc-icon">${icon('mail')}</div><div><strong>Rivera inquiry follow-up</strong><small>Email Agent · draft complete</small></div><button class="oc-action" type="button" data-go="approvals">Review</button></div>
+              <div class="oc-row"><div class="oc-icon">${icon('search')}</div><div><strong>Comparable property research</strong><small>Research Agent · started 4 minutes ago</small></div><span class="oc-tag oc-tag-running">Running</span></div>
+              <div class="oc-row"><div class="oc-icon">${icon('image')}</div><div><strong>Prepare listing photos</strong><small>CAP Agent · 12 of 18 processed</small></div><span class="oc-tag oc-tag-running">Running</span></div>
+            </div></section>
+          </div>`
+        }),
+        tasks: () => ({
+          title: 'Tasks', subtitle: 'Every requested job has an owner and a visible status.',
+          body: `<section class="oc-panel"><h2>Task queue</h2><div class="oc-list">
+            <div class="oc-row"><div class="oc-icon">${icon('mail')}</div><div><strong>Rivera inquiry follow-up</strong><small>Email Agent · Claude · task #1842</small></div><button class="oc-action" type="button" data-go="taskdetail">Open</button></div>
+            <div class="oc-row"><div class="oc-icon">${icon('search')}</div><div><strong>Comparable property research</strong><small>Research Agent · Gemini · task #1843</small></div><span class="oc-tag oc-tag-running">Running</span></div>
+            <div class="oc-row"><div class="oc-icon">${icon('image')}</div><div><strong>Prepare listing photos</strong><small>CAP Agent · local model · task #1844</small></div><span class="oc-tag oc-tag-running">Running</span></div>
+            <div class="oc-row"><div class="oc-icon">${icon('calendar-check')}</div><div><strong>Build tomorrow's calendar brief</strong><small>Calendar Agent · task #1839</small></div><span class="oc-tag oc-tag-done">Completed</span></div>
+          </div></section>`
+        }),
+        taskdetail: () => ({
+          title: 'Task #1842', subtitle: 'One complete record of what happened and why.',
+          body: `<div class="oc-detail">
+            <section class="oc-panel"><h2>Rivera inquiry follow-up</h2><p>The orchestrator divided one request among approved specialist agents.</p><div class="oc-steps">
+              <div class="oc-step"><span class="oc-step-number">1</span><div><strong>Request accepted</strong><small>Orchestrator created a task with a unique ID.</small></div><time>9:02</time></div>
+              <div class="oc-step"><span class="oc-step-number">2</span><div><strong>Email read</strong><small>Email Agent used Gmail read permission.</small></div><time>9:02</time></div>
+              <div class="oc-step"><span class="oc-step-number">3</span><div><strong>Listing checked</strong><small>CRM Agent confirmed the property is still available.</small></div><time>9:03</time></div>
+              <div class="oc-step"><span class="oc-step-number">4</span><div><strong>Availability checked</strong><small>Calendar Agent returned Tuesday at 2:00 PM.</small></div><time>9:03</time></div>
+              <div class="oc-step"><span class="oc-step-number">5</span><div><strong>Draft generated</strong><small>Claude created the email; policy blocked automatic sending.</small></div><time>9:04</time></div>
+            </div><div class="oc-actions"><button class="oc-action oc-action-primary" type="button" data-go="approvals">Review approval</button><button class="oc-action" type="button" data-go="tasks">Back to tasks</button></div></section>
+            <aside class="oc-panel"><h2>Task facts</h2><div class="oc-facts">
+              <div class="oc-fact"><span>Information accessed</span><strong>Gmail, CRM listing, Calendar</strong></div>
+              <div class="oc-fact"><span>Model and location</span><strong>Claude · cloud</strong></div>
+              <div class="oc-fact"><span>Cost and tokens</span><strong>$0.08 · 4,120 tokens</strong></div>
+              <div class="oc-fact"><span>Reliability</span><strong>1 retry · no duplicate action</strong></div>
+              <div class="oc-fact"><span>Current status</span><strong>${approvalState === 'approved' ? 'Approved and sent' : 'Waiting for Sander'}</strong></div>
+            </div></aside>
+          </div>`
+        }),
+        approvals: () => ({
+          title: 'Approval center', subtitle: 'Risky actions stop here until you decide.',
+          body: approvalState === 'approved' ? `<section class="oc-panel"><h2>Email approved</h2><p>The workflow resumed, sent the message through the Email Tool Gateway and recorded the action.</p><div class="oc-flow"><span>Drafted</span><b>→</b><span>Approved by Sander</span><b>→</b><span>Sent</span><b>→</b><span>Audit saved</span></div></section>` : `<div class="oc-detail">
+            <section class="oc-panel"><h2>Approve outgoing email?</h2><p>Created by Email Agent for the Rivera property inquiry.</p>
+              <div class="oc-draft"><strong>Subject: Your inquiry about 18 Harbor View</strong><br><br>Hi Maria,<br><br>Thank you for your interest in 18 Harbor View. The property is still available. Would Tuesday at 2:00 PM work for a viewing?<br><br>Best,<br>Sander</div>
+              <div class="oc-actions"><button class="oc-action oc-action-approve" type="button" data-approve>Approve and send</button><button class="oc-action" type="button">Edit draft</button><button class="oc-action oc-action-reject" type="button" data-reject>Reject</button></div>
+            </section>
+            <aside class="oc-panel"><h2>Before you decide</h2><div class="oc-facts">
+              <div class="oc-fact"><span>Recipient</span><strong>Maria Rivera</strong></div>
+              <div class="oc-fact"><span>Information used</span><strong>CRM contact + listing status</strong></div>
+              <div class="oc-fact"><span>Agent permission</span><strong>May draft; cannot send</strong></div>
+              <div class="oc-fact"><span>Why approval?</span><strong>External communication</strong></div>
+            </div></aside>
+          </div>`
+        }),
+        automations: () => ({
+          title: 'Automations', subtitle: 'Scheduled and event-based work managed through n8n.',
+          body: `<div class="oc-stack"><section class="oc-panel"><h2>Recurring workflows</h2><p>n8n wakes the correct agent or API when a time or business event occurs.</p><div class="oc-list">
+            <div class="oc-row"><div class="oc-icon">${icon('sunrise')}</div><div><strong>Morning business brief</strong><small>Weekdays at 7:00 AM · Calendar + CRM + Email agents</small></div><span class="oc-tag oc-tag-done">Active</span></div>
+            <div class="oc-row"><div class="oc-icon">${icon('inbox')}</div><div><strong>Check new property inquiries</strong><small>Every 15 minutes · Email Agent · approval before reply</small></div><span class="oc-tag oc-tag-done">Active</span></div>
+            <div class="oc-row"><div class="oc-icon">${icon('folder-sync')}</div><div><strong>Process CAP upload folder</strong><small>When a new image arrives · CAP Agent</small></div><span class="oc-tag oc-tag-done">Active</span></div>
+            <div class="oc-row"><div class="oc-icon">${icon('database-backup')}</div><div><strong>Weekly memory review</strong><small>Friday at 4:00 PM · proposed corrections require approval</small></div><span class="oc-tag oc-tag-waiting">Review</span></div>
+          </div></section><section class="oc-panel"><h2>Where n8n fits</h2><div class="oc-flow"><span>Schedule or event</span><b>→</b><span>n8n workflow</span><b>→</b><span>Task API</span><b>→</b><span>Specialist agent</span><b>→</b><span>Approval or result</span></div></section></div>`
+        }),
+        activity: () => ({
+          title: 'Activity and audit', subtitle: 'See actions, failures, information access and cost.',
+          body: `<div class="oc-stack"><div class="oc-grid">
+            <section class="oc-panel oc-stat"><h3>Today’s AI cost</h3><strong>$1.84</strong><span>$10.00 daily limit</span><div class="oc-meter"><span></span></div></section>
+            <section class="oc-panel oc-stat"><h3>Tool actions</h3><strong>23</strong><span>3 required approval</span></section>
+            <section class="oc-panel oc-stat"><h3>Failures</h3><strong>1</strong><span>Recovered automatically</span></section>
+          </div><section class="oc-panel"><h2>Audit timeline</h2><div class="oc-list">
+            <div class="oc-row"><div class="oc-icon">${icon('shield-check')}</div><div><strong>Sander approved outgoing email</strong><small>Task #1842 · Email Agent · Gmail send · recorded permanently</small></div><span class="oc-tag oc-tag-done">Approved</span></div>
+            <div class="oc-row"><div class="oc-icon">${icon('refresh-cw')}</div><div><strong>Gemini request retried</strong><small>Task #1843 · provider timeout · retry 1 of 2</small></div><span class="oc-tag oc-tag-done">Recovered</span></div>
+            <div class="oc-row"><div class="oc-icon">${icon('triangle-alert')}</div><div><strong>Stale CRM action blocked</strong><small>Transaction changed after draft · no email was sent</small></div><span class="oc-tag oc-tag-waiting">Blocked</span></div>
+            <div class="oc-row"><div class="oc-icon">${icon('hard-drive-off')}</div><div><strong>Local worker disconnected</strong><small>CAP job paused safely · checkpoint preserved</small></div><span class="oc-tag oc-tag-running">Alert</span></div>
+          </div></section></div>`
+        }),
+        agents: () => ({
+          title: 'Agents', subtitle: 'Each specialist has a job and limited permissions.',
+          body: `<section class="oc-panel"><h2>Your AI team</h2><div class="oc-list">
+            <div class="oc-row"><div class="oc-icon">${icon('mail')}</div><div><strong>Email Agent</strong><small>Reads inbox and drafts replies</small><div class="oc-permission">Can read and draft · Cannot send or delete without approval</div></div><span class="oc-tag oc-tag-done">Available</span></div>
+            <div class="oc-row"><div class="oc-icon">${icon('search')}</div><div><strong>Research Agent</strong><small>Finds and summarizes market information</small><div class="oc-permission">Internet + approved Drive folders · No CRM writes</div></div><span class="oc-tag oc-tag-done">Available</span></div>
+            <div class="oc-row"><div class="oc-icon">${icon('image')}</div><div><strong>CAP Agent</strong><small>Prepares derived public media artifacts</small><div class="oc-permission">Private CAP API only · Cannot modify authoritative records directly</div></div><span class="oc-tag oc-tag-done">Available</span></div>
+            <div class="oc-row"><div class="oc-icon">${icon('calendar')}</div><div><strong>Calendar Agent</strong><small>Checks availability and proposes meetings</small><div class="oc-permission">May read calendar · New external meetings require approval</div></div><span class="oc-tag oc-tag-done">Available</span></div>
+          </div></section>`
+        }),
+        knowledge: () => ({
+          title: 'Knowledge and memory', subtitle: 'You can see where every kind of information is kept.',
+          body: `<div class="oc-stack"><section class="oc-panel"><h2>n8n and Obsidian are different</h2><div class="oc-compare">
+            <div class="oc-compare-item"><strong>n8n = workflow engine</strong><span>It schedules jobs and moves work between APIs, tools and agents.</span></div><div class="oc-not-equal">≠</div><div class="oc-compare-item"><strong>Obsidian = knowledge library</strong><span>It stores readable notes, procedures, decisions and research for people and approved agents.</span></div>
+          </div></section><div class="oc-memory">
+            <section class="oc-panel"><div class="oc-memory-item"><div class="oc-icon">${icon('notebook-pen')}</div><div><h2>Obsidian knowledge vault</h2><p>Your readable company notes: procedures, decisions, research and approved guidance.</p><div class="oc-permission">Owner edits · Agents retrieve permitted notes</div></div></div></section>
+            <section class="oc-panel"><div class="oc-memory-item"><div class="oc-icon">${icon('brain')}</div><div><h2>Hermes agent memory</h2><p>Small agent-specific lessons and preferences remembered across sessions.</p><div class="oc-permission">Separate memory per agent · Proposed writes can require approval</div></div></div></section>
+            <section class="oc-panel"><div class="oc-memory-item"><div class="oc-icon">${icon('database')}</div><div><h2>Business systems</h2><p>CRM, CAP and databases remain the source of truth for customers, listings and transactions.</p><div class="oc-permission">Changed only through authorized tools and business rules</div></div></div></section>
+            <section class="oc-panel"><div class="oc-memory-item"><div class="oc-icon">${icon('history')}</div><div><h2>Task and audit history</h2><p>Every request, model, data access, approval, tool call and result is recorded.</p><div class="oc-permission">Append-only record · Agents cannot erase it</div></div></div></section>
+          </div></div>`
+        }),
+        settings: () => ({
+          title: 'System settings', subtitle: 'Connections, models, permissions, infrastructure and budgets.',
+          body: `<div class="oc-memory">
+            <section class="oc-panel"><div class="oc-memory-item"><div class="oc-icon">${icon('plug')}</div><div><h2>Tools and connections</h2><p>Gmail, Calendar, Drive, CRM, CAP, websites and n8n.</p><div class="oc-permission">Credentials stay in a vault · agents receive short-lived access only</div></div></div></section>
+            <section class="oc-panel"><div class="oc-memory-item"><div class="oc-icon">${icon('route')}</div><div><h2>Models and routing</h2><p>Claude primary · Gemini fallback · local model for private classification.</p><div class="oc-permission">Central policy chooses models; agents do not choose freely</div></div></div></section>
+            <section class="oc-panel"><div class="oc-memory-item"><div class="oc-icon">${icon('server')}</div><div><h2>Local and cloud</h2><p>Mac Mini online · cloud task services healthy · CAP private zone isolated.</p><div class="oc-permission">Sensitive workloads can be forced to approved local machines</div></div></div></section>
+            <section class="oc-panel"><div class="oc-memory-item"><div class="oc-icon">${icon('badge-dollar-sign')}</div><div><h2>Budgets and limits</h2><p>$10 daily · $200 monthly · expensive models require routing justification.</p><div class="oc-permission">Token, context, retry and task-loop limits are technically enforced</div></div></div></section>
+          </div>`
+        })
+      };
+
+      function render(name) {
+        const screen = screens[name]();
+        title.textContent = screen.title;
+        subtitle.textContent = screen.subtitle;
+        content.innerHTML = screen.body;
+        root.querySelectorAll('[data-screen]').forEach(button => button.setAttribute('aria-selected', button.dataset.screen === name ? 'true' : 'false'));
+        if (window.lucide) window.lucide.createIcons({ attrs: { width: 16, height: 16 } });
+      }
+
+      root.addEventListener('click', (event) => {
+        const screenButton = event.target.closest('[data-screen]');
+        const goButton = event.target.closest('[data-go]');
+        if (screenButton) render(screenButton.dataset.screen);
+        if (goButton) render(goButton.dataset.go);
+        if (event.target.closest('[data-approve]')) { approvalState = 'approved'; render('approvals'); }
+        if (event.target.closest('[data-reject]')) {
+          content.innerHTML = '<section class="oc-panel"><h2>Email rejected</h2><p>Nothing was sent. The reason and decision were recorded in the audit history.</p></section>';
+        }
       });
+
+      root.addEventListener('submit', (event) => {
+        if (!event.target.matches('[data-task-form]')) return;
+        event.preventDefault();
+        render('tasks');
+      });
+
+      render('today');
+    })();
   </script>
+</div>
+
 </body>
 </html>
