@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sander AI - Owner Console</title>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest"></script>
+</head>
+<body style="margin: 0; padding: 20px; background: light-dark(#f5f5f5, #0a0e14); min-height: 100vh;">
+  <div id="app"></div>
+  <script>
+    // Load owner-console.html content
+    fetch('owner-console.html')
+      .then(response => response.text())
+      .then(html => {
+        document.getElementById('app').innerHTML = html;
+        if (window.lucide) window.lucide.createIcons();
+      })
+      .catch(err => {
+        document.getElementById('app').innerHTML = '<p style="color: red;">Error loading console. <a href="owner-console.html">Click here to open it directly.</a></p>';
+        console.error('Failed to load owner-console.html:', err);
+      });
+  </script>
+</body>
+</html>
