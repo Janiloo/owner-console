@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sander AI - Owner Console</title>
-  <script src="https://cdn.jsdelivr.net/npm/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest" defer></script>
   <style>
     html, body {
       margin: 0;
@@ -15,269 +15,42 @@
   </style>
 </head>
 <body>
-
-<div id="owner-console-flow">
-  <style>
-    #owner-console-flow {
-      --oc-bg: light-dark(#eef2f6, #0d131a);
-      --oc-shell: light-dark(#ffffff, #151d27);
-      --oc-sidebar: light-dark(#10263f, #0a111a);
-      --oc-sidebar-text: light-dark(#dce8f4, #dce8f4);
-      --oc-sidebar-muted: light-dark(#93a9bd, #93a9bd);
-      --oc-text: light-dark(#172231, #edf3f8);
-      --oc-muted: light-dark(#657385, #9cabb9);
-      --oc-line: light-dark(#dce3ea, #2d3946);
-      --oc-panel: light-dark(#ffffff, #18222d);
-      --oc-soft: light-dark(#f3f6f9, #101923);
-      --oc-blue: light-dark(#2563eb, #6ea0ff);
-      --oc-blue-soft: light-dark(#e8f0ff, #172a48);
-      --oc-green: light-dark(#16794a, #65d59a);
-      --oc-green-soft: light-dark(#e7f7ee, #133227);
-      --oc-amber: light-dark(#9a5b0a, #f5bf65);
-      --oc-amber-soft: light-dark(#fff4da, #352817);
-      --oc-red: light-dark(#b33434, #ff8e8e);
-      color: var(--oc-text);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: transparent;
-      width: 100%;
-    }
-    #owner-console-flow * { box-sizing: border-box; }
-    #owner-console-flow .oc-window {
-      display: grid;
-      grid-template-columns: 184px minmax(0, 1fr);
-      min-height: 650px;
-      overflow: hidden;
-      background: var(--oc-shell);
-      border: 1px solid var(--oc-line);
-      border-radius: 16px;
-      box-shadow: 0 18px 50px color-mix(in srgb, var(--oc-text) 12%, transparent);
-    }
-    #owner-console-flow .oc-side {
-      background: var(--oc-sidebar);
-      color: var(--oc-sidebar-text);
-      padding: 20px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    #owner-console-flow .oc-brand { padding: 0 8px; }
-    #owner-console-flow .oc-brand strong { display: block; font-size: 16px; font-weight: 500; }
-    #owner-console-flow .oc-brand span { display: block; color: var(--oc-sidebar-muted); font-size: 12px; margin-top: 3px; }
-    #owner-console-flow .oc-nav { display: grid; gap: 4px; }
-    #owner-console-flow .oc-nav button {
-      width: 100%;
-      min-height: 40px;
-      border: 0;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--oc-sidebar-text);
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 9px 10px;
-      text-align: left;
-      font: inherit;
-      cursor: pointer;
-    }
-    #owner-console-flow .oc-nav button[aria-selected="true"] { background: color-mix(in srgb, white 15%, transparent); }
-    #owner-console-flow .oc-nav svg { flex: 0 0 auto; }
-    #owner-console-flow .oc-owner { margin-top: auto; padding: 12px 8px 2px; border-top: 1px solid color-mix(in srgb, white 16%, transparent); }
-    #owner-console-flow .oc-owner strong { display: block; font-size: 13px; font-weight: 500; }
-    #owner-console-flow .oc-owner span { color: var(--oc-sidebar-muted); font-size: 11px; }
-    #owner-console-flow .oc-main { min-width: 0; background: var(--oc-bg); }
-    #owner-console-flow .oc-top {
-      min-height: 68px;
-      padding: 14px 22px;
-      background: var(--oc-shell);
-      border-bottom: 1px solid var(--oc-line);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-    #owner-console-flow .oc-top h1 { margin: 0; font-size: 19px; font-weight: 500; }
-    #owner-console-flow .oc-top p { margin: 3px 0 0; color: var(--oc-muted); font-size: 12px; }
-    #owner-console-flow .oc-health { display: flex; align-items: center; gap: 7px; color: var(--oc-green); font-size: 12px; white-space: nowrap; }
-    #owner-console-flow .oc-health::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-    #owner-console-flow .oc-content { padding: 22px; }
-    #owner-console-flow .oc-stack { display: grid; gap: 16px; }
-    #owner-console-flow .oc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    #owner-console-flow .oc-panel {
-      background: var(--oc-panel);
-      border: 1px solid var(--oc-line);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    #owner-console-flow .oc-panel h2, #owner-console-flow .oc-panel h3 { margin: 0; font-weight: 500; }
-    #owner-console-flow .oc-panel h2 { font-size: 15px; }
-    #owner-console-flow .oc-panel h3 { font-size: 14px; }
-    #owner-console-flow .oc-panel p { color: var(--oc-muted); margin: 5px 0 0; font-size: 12px; line-height: 1.5; }
-    #owner-console-flow .oc-ask { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 14px; }
-    #owner-console-flow .oc-ask input {
-      min-width: 0;
-      min-height: 42px;
-      border: 1px solid var(--oc-line);
-      border-radius: 9px;
-      background: var(--oc-soft);
-      color: var(--oc-text);
-      padding: 9px 12px;
-      font: inherit;
-      font-size: 14px;
-    }
-    #owner-console-flow .oc-action {
-      min-height: 40px;
-      border: 1px solid var(--oc-line);
-      border-radius: 9px;
-      background: var(--oc-panel);
-      color: var(--oc-text);
-      padding: 9px 13px;
-      font: inherit;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    #owner-console-flow .oc-action-primary { background: var(--oc-blue); border-color: var(--oc-blue); color: white; }
-    #owner-console-flow .oc-action-approve { background: var(--oc-green); border-color: var(--oc-green); color: light-dark(white, #07160f); }
-    #owner-console-flow .oc-action-reject { color: var(--oc-red); }
-    #owner-console-flow .oc-stat strong { display: block; margin-top: 11px; font-size: 25px; font-weight: 500; }
-    #owner-console-flow .oc-stat span { color: var(--oc-muted); font-size: 12px; }
-    #owner-console-flow .oc-list { display: grid; margin-top: 12px; }
-    #owner-console-flow .oc-row {
-      display: grid;
-      grid-template-columns: 34px minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 11px;
-      padding: 12px 0;
-      border-top: 1px solid var(--oc-line);
-    }
-    #owner-console-flow .oc-row:first-child { border-top: 0; }
-    #owner-console-flow .oc-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      display: grid;
-      place-items: center;
-      background: var(--oc-blue-soft);
-      color: var(--oc-blue);
-    }
-    #owner-console-flow .oc-row strong { display: block; font-size: 13px; font-weight: 500; }
-    #owner-console-flow .oc-row small { display: block; color: var(--oc-muted); font-size: 11px; margin-top: 3px; }
-    #owner-console-flow .oc-tag { border-radius: 999px; padding: 5px 8px; font-size: 11px; white-space: nowrap; }
-    #owner-console-flow .oc-tag-running { background: var(--oc-blue-soft); color: var(--oc-blue); }
-    #owner-console-flow .oc-tag-waiting { background: var(--oc-amber-soft); color: var(--oc-amber); }
-    #owner-console-flow .oc-tag-done { background: var(--oc-green-soft); color: var(--oc-green); }
-    #owner-console-flow .oc-detail { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(230px, .65fr); gap: 14px; }
-    #owner-console-flow .oc-draft {
-      margin-top: 12px;
-      background: var(--oc-soft);
-      border: 1px solid var(--oc-line);
-      border-radius: 9px;
-      padding: 14px;
-      font-size: 13px;
-      line-height: 1.55;
-    }
-    #owner-console-flow .oc-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-    #owner-console-flow .oc-facts { display: grid; gap: 10px; margin-top: 12px; }
-    #owner-console-flow .oc-fact { padding-bottom: 10px; border-bottom: 1px solid var(--oc-line); }
-    #owner-console-flow .oc-fact:last-child { border-bottom: 0; padding-bottom: 0; }
-    #owner-console-flow .oc-fact span { color: var(--oc-muted); font-size: 11px; display: block; }
-    #owner-console-flow .oc-fact strong { font-size: 13px; font-weight: 500; display: block; margin-top: 3px; }
-    #owner-console-flow .oc-memory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    #owner-console-flow .oc-memory-item { display: flex; gap: 12px; align-items: flex-start; }
-    #owner-console-flow .oc-memory-item .oc-icon { flex: 0 0 auto; }
-    #owner-console-flow .oc-permission { color: var(--oc-muted); font-size: 11px; margin-top: 8px; }
-    #owner-console-flow .oc-flow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
-    #owner-console-flow .oc-flow span { background: var(--oc-soft); border-radius: 7px; padding: 7px 9px; font-size: 11px; }
-    #owner-console-flow .oc-flow b { color: var(--oc-muted); font-weight: 400; }
-    #owner-console-flow .oc-steps { display: grid; margin-top: 12px; }
-    #owner-console-flow .oc-step { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 9px; align-items: start; padding: 10px 0; border-top: 1px solid var(--oc-line); }
-    #owner-console-flow .oc-step:first-child { border-top: 0; }
-    #owner-console-flow .oc-step-number { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--oc-green-soft); color: var(--oc-green); font-size: 11px; }
-    #owner-console-flow .oc-step strong { display: block; font-size: 12px; font-weight: 500; }
-    #owner-console-flow .oc-step small { display: block; color: var(--oc-muted); font-size: 11px; margin-top: 2px; }
-    #owner-console-flow .oc-step time { color: var(--oc-muted); font-size: 11px; white-space: nowrap; }
-    #owner-console-flow .oc-compare { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch; margin-top: 14px; }
-    #owner-console-flow .oc-compare-item { background: var(--oc-soft); border-radius: 10px; padding: 14px; }
-    #owner-console-flow .oc-compare-item strong { display: block; font-size: 14px; font-weight: 500; }
-    #owner-console-flow .oc-compare-item span { display: block; color: var(--oc-muted); font-size: 12px; line-height: 1.5; margin-top: 6px; }
-    #owner-console-flow .oc-not-equal { align-self: center; font-size: 22px; color: var(--oc-muted); }
-    #owner-console-flow .oc-meter { height: 8px; border-radius: 999px; background: var(--oc-soft); overflow: hidden; margin-top: 10px; }
-    #owner-console-flow .oc-meter span { display: block; height: 100%; width: 38%; background: var(--oc-blue); border-radius: inherit; }
-    #owner-console-flow .oc-empty { color: var(--oc-muted); padding: 28px 0; text-align: center; font-size: 13px; }
-    @media (max-width: 680px) {
-      #owner-console-flow .oc-window { grid-template-columns: 1fr; }
-      #owner-console-flow .oc-side { padding: 12px; gap: 10px; }
-      #owner-console-flow .oc-brand, #owner-console-flow .oc-owner { display: none; }
-      #owner-console-flow .oc-nav { grid-template-columns: repeat(4, 1fr); }
-      #owner-console-flow .oc-nav button { justify-content: center; padding: 9px 4px; font-size: 11px; gap: 4px; flex-direction: column; }
-      #owner-console-flow .oc-content { padding: 14px; }
-      #owner-console-flow .oc-grid, #owner-console-flow .oc-detail, #owner-console-flow .oc-memory, #owner-console-flow .oc-compare { grid-template-columns: 1fr; }
-      #owner-console-flow .oc-not-equal { text-align: center; }
-      #owner-console-flow .oc-top { padding: 12px 14px; }
-      #owner-console-flow .oc-ask { grid-template-columns: 1fr; }
-    }
-  </style>
-
-  <section class="oc-window" aria-label="Sander AI owner console mockup">
-    <aside class="oc-side">
-      <div class="oc-brand"><strong>Sander AI</strong><span>Owner console</span></div>
-      <nav class="oc-nav" aria-label="Owner console screens">
-        <button type="button" data-screen="today" aria-selected="true"><i data-lucide="home" aria-hidden="true"></i>Today</button>
-        <button type="button" data-screen="tasks" aria-selected="false"><i data-lucide="list-checks" aria-hidden="true"></i>Tasks</button>
-        <button type="button" data-screen="approvals" aria-selected="false"><i data-lucide="shield-check" aria-hidden="true"></i>Approvals</button>
-        <button type="button" data-screen="automations" aria-selected="false"><i data-lucide="repeat-2" aria-hidden="true"></i>Automations</button>
-        <button type="button" data-screen="activity" aria-selected="false"><i data-lucide="activity" aria-hidden="true"></i>Activity</button>
-        <button type="button" data-screen="agents" aria-selected="false"><i data-lucide="bot" aria-hidden="true"></i>Agents</button>
-        <button type="button" data-screen="knowledge" aria-selected="false"><i data-lucide="brain" aria-hidden="true"></i>Knowledge</button>
-        <button type="button" data-screen="settings" aria-selected="false"><i data-lucide="settings" aria-hidden="true"></i>Settings</button>
-      </nav>
-      <div class="oc-owner"><strong>Sander</strong><span>System owner</span></div>
-    </aside>
-
-    <main class="oc-main">
-      <header class="oc-top">
-        <div><h1 data-title>Good morning, Sander</h1><p data-subtitle>Here is what your AI team is doing.</p></div>
-        <div class="oc-health">All systems healthy</div>
-      </header>
-      <div class="oc-content" data-content aria-live="polite"></div>
-    </main>
-  </section>
-
+  <div id="app"></div>
+  
   <script>
-    // Wait for Lucide to load or timeout
-    let lucideReady = false;
-    const lucideTimeout = setTimeout(() => {
-      console.warn('Lucide icons did not load within 5 seconds, proceeding without them');
-    }, 5000);
+    document.addEventListener('DOMContentLoaded', function() {
+      fetch('owner-console.html')
+        .then(response => response.text())
+        .then(html => {
+          document.getElementById('app').innerHTML = html;
+          
+          // Initialize the console after content is loaded
+          initializeConsole();
+        })
+        .catch(err => {
+          console.error('Failed to load owner-console.html:', err);
+          document.getElementById('app').innerHTML = '<div style="padding: 20px; color: red;"><h2>Error Loading Console</h2><p>Could not load owner-console.html. Make sure the file exists in the same directory.</p><p>Error: ' + err.message + '</p></div>';
+        });
+    });
 
-    if (window.lucide) {
-      lucideReady = true;
-      clearTimeout(lucideTimeout);
-    } else {
-      window.addEventListener('lucide:ready', () => {
-        lucideReady = true;
-        clearTimeout(lucideTimeout);
-      });
-    }
+    function initializeConsole() {
+      const root = document.getElementById('owner-console-flow');
+      if (!root) {
+        console.error('owner-console-flow element not found after loading');
+        return;
+      }
 
-    (() => {
-      try {
-        const root = document.getElementById('owner-console-flow');
-        if (!root) {
-          console.error('Root element not found');
-          return;
-        }
-        const content = root.querySelector('[data-content]');
-        const title = root.querySelector('[data-title]');
-        const subtitle = root.querySelector('[data-subtitle]');
-        
-        if (!content || !title || !subtitle) {
-          console.error('Required elements not found', { content, title, subtitle });
-          return;
-        }
-        
-        let approvalState = 'waiting';
+      const content = root.querySelector('[data-content]');
+      const title = root.querySelector('[data-title]');
+      const subtitle = root.querySelector('[data-subtitle]');
+      
+      if (!content || !title || !subtitle) {
+        console.error('Required elements not found in owner-console component');
+        return;
+      }
 
-        const icon = (name) => `<i data-lucide="${name}" aria-hidden="true"></i>`;
+      let approvalState = 'waiting';
+      const icon = (name) => `<i data-lucide="${name}" aria-hidden="true"></i>`;
 
       const screens = {
         today: () => ({
@@ -354,19 +127,14 @@
             <div class="oc-row"><div class="oc-icon">${icon('inbox')}</div><div><strong>Check new property inquiries</strong><small>Every 15 minutes · Email Agent · approval before reply</small></div><span class="oc-tag oc-tag-done">Active</span></div>
             <div class="oc-row"><div class="oc-icon">${icon('folder-sync')}</div><div><strong>Process CAP upload folder</strong><small>When a new image arrives · CAP Agent</small></div><span class="oc-tag oc-tag-done">Active</span></div>
             <div class="oc-row"><div class="oc-icon">${icon('database-backup')}</div><div><strong>Weekly memory review</strong><small>Friday at 4:00 PM · proposed corrections require approval</small></div><span class="oc-tag oc-tag-waiting">Review</span></div>
-          </div></section><section class="oc-panel"><h2>Where n8n fits</h2><div class="oc-flow"><span>Schedule or event</span><b>→</b><span>n8n workflow</span><b>→</b><span>Task API</span><b>→</b><span>Specialist agent</span><b>→</b><span>Approval or result</span></div></section></div>`
+          </div></section></div>`
         }),
         activity: () => ({
           title: 'Activity and audit', subtitle: 'See actions, failures, information access and cost.',
           body: `<div class="oc-stack"><div class="oc-grid">
-            <section class="oc-panel oc-stat"><h3>Today’s AI cost</h3><strong>$1.84</strong><span>$10.00 daily limit</span><div class="oc-meter"><span></span></div></section>
+            <section class="oc-panel oc-stat"><h3>Today's AI cost</h3><strong>$1.84</strong><span>$10.00 daily limit</span><div class="oc-meter"><span></span></div></section>
             <section class="oc-panel oc-stat"><h3>Tool actions</h3><strong>23</strong><span>3 required approval</span></section>
             <section class="oc-panel oc-stat"><h3>Failures</h3><strong>1</strong><span>Recovered automatically</span></section>
-          </div><section class="oc-panel"><h2>Audit timeline</h2><div class="oc-list">
-            <div class="oc-row"><div class="oc-icon">${icon('shield-check')}</div><div><strong>Sander approved outgoing email</strong><small>Task #1842 · Email Agent · Gmail send · recorded permanently</small></div><span class="oc-tag oc-tag-done">Approved</span></div>
-            <div class="oc-row"><div class="oc-icon">${icon('refresh-cw')}</div><div><strong>Gemini request retried</strong><small>Task #1843 · provider timeout · retry 1 of 2</small></div><span class="oc-tag oc-tag-done">Recovered</span></div>
-            <div class="oc-row"><div class="oc-icon">${icon('triangle-alert')}</div><div><strong>Stale CRM action blocked</strong><small>Transaction changed after draft · no email was sent</small></div><span class="oc-tag oc-tag-waiting">Blocked</span></div>
-            <div class="oc-row"><div class="oc-icon">${icon('hard-drive-off')}</div><div><strong>Local worker disconnected</strong><small>CAP job paused safely · checkpoint preserved</small></div><span class="oc-tag oc-tag-running">Alert</span></div>
           </div></section></div>`
         }),
         agents: () => ({
@@ -380,61 +148,43 @@
         }),
         knowledge: () => ({
           title: 'Knowledge and memory', subtitle: 'You can see where every kind of information is kept.',
-          body: `<div class="oc-stack"><section class="oc-panel"><h2>n8n and Obsidian are different</h2><div class="oc-compare">
-            <div class="oc-compare-item"><strong>n8n = workflow engine</strong><span>It schedules jobs and moves work between APIs, tools and agents.</span></div><div class="oc-not-equal">≠</div><div class="oc-compare-item"><strong>Obsidian = knowledge library</strong><span>It stores readable notes, procedures, decisions and research for people and approved agents.</span></div>
-          </div></section><div class="oc-memory">
-            <section class="oc-panel"><div class="oc-memory-item"><div class="oc-icon">${icon('notebook-pen')}</div><div><h2>Obsidian knowledge vault</h2><p>Your readable company notes: procedures, decisions, research and approved guidance.</p><div class="oc-permission">Owner edits · Agents retrieve permitted notes</div></div></div></section>
-            <section class="oc-panel"><div class="oc-memory-item"><div class="oc-icon">${icon('brain')}</div><div><h2>Hermes agent memory</h2><p>Small agent-specific lessons and preferences remembered across sessions.</p><div class="oc-permission">Separate memory per agent · Proposed writes can require approval</div></div></div></section>
-            <section class="oc-panel"><div class="oc-memory-item"><div class="oc-icon">${icon('database')}</div><div><h2>Business systems</h2><p>CRM, CAP and databases remain the source of truth for customers, listings and transactions.</p><div class="oc-permission">Changed only through authorized tools and business rules</div></div></div></section>
-            <section class="oc-panel"><div class="oc-memory-item"><div class="oc-icon">${icon('history')}</div><div><h2>Task and audit history</h2><p>Every request, model, data access, approval, tool call and result is recorded.</p><div class="oc-permission">Append-only record · Agents cannot erase it</div></div></div></section>
-          </div></div>`
+          body: `<div class="oc-stack"><section class="oc-panel"><h2>Knowledge and Memory</h2><p>See where every kind of information is kept.</p></section></div>`
         }),
         settings: () => ({
           title: 'System settings', subtitle: 'Connections, models, permissions, infrastructure and budgets.',
-          body: `<div class="oc-memory">
-            <section class="oc-panel"><div class="oc-memory-item"><div class="oc-icon">${icon('plug')}</div><div><h2>Tools and connections</h2><p>Gmail, Calendar, Drive, CRM, CAP, websites and n8n.</p><div class="oc-permission">Credentials stay in a vault · agents receive short-lived access only</div></div></div></section>
-            <section class="oc-panel"><div class="oc-memory-item"><div class="oc-icon">${icon('route')}</div><div><h2>Models and routing</h2><p>Claude primary · Gemini fallback · local model for private classification.</p><div class="oc-permission">Central policy chooses models; agents do not choose freely</div></div></div></section>
-            <section class="oc-panel"><div class="oc-memory-item"><div class="oc-icon">${icon('server')}</div><div><h2>Local and cloud</h2><p>Mac Mini online · cloud task services healthy · CAP private zone isolated.</p><div class="oc-permission">Sensitive workloads can be forced to approved local machines</div></div></div></section>
-            <section class="oc-panel"><div class="oc-memory-item"><div class="oc-icon">${icon('badge-dollar-sign')}</div><div><h2>Budgets and limits</h2><p>$10 daily · $200 monthly · expensive models require routing justification.</p><div class="oc-permission">Token, context, retry and task-loop limits are technically enforced</div></div></div></section>
-          </div>`
+          body: `<div class="oc-stack"><section class="oc-panel"><h2>Settings</h2><p>Configure your system connections, models, permissions, infrastructure and budgets.</p></section></div>`
         })
       };
 
       function render(name) {
-        try {
-          if (!screens[name]) {
-            console.error('Screen not found:', name);
-            return;
-          }
-          const screen = screens[name]();
-          if (!screen || !screen.body) {
-            console.error('Screen data missing:', name, screen);
-            return;
-          }
-          title.textContent = screen.title;
-          subtitle.textContent = screen.subtitle;
-          content.innerHTML = screen.body;
-          root.querySelectorAll('[data-screen]').forEach(button => button.setAttribute('aria-selected', button.dataset.screen === name ? 'true' : 'false'));
-          
-          // Load lucide icons after content is rendered
-          if (typeof window.lucide !== 'undefined' && typeof window.lucide.createIcons === 'function') {
-            try {
-              window.lucide.createIcons({ attrs: { width: 16, height: 16 } });
-            } catch (iconError) {
-              console.warn('Error creating lucide icons:', iconError);
-            }
-          }
-        } catch (e) {
-          console.error('Error rendering screen:', name, e);
+        if (!screens[name]) {
+          console.error('Screen not found:', name);
+          return;
+        }
+        const screen = screens[name]();
+        title.textContent = screen.title;
+        subtitle.textContent = screen.subtitle;
+        content.innerHTML = screen.body;
+        root.querySelectorAll('[data-screen]').forEach(button => 
+          button.setAttribute('aria-selected', button.dataset.screen === name ? 'true' : 'false')
+        );
+        
+        // Render lucide icons after content is updated
+        if (window.lucide && window.lucide.createIcons) {
+          window.lucide.createIcons({ attrs: { width: 16, height: 16 } });
         }
       }
 
+      // Event listeners
       root.addEventListener('click', (event) => {
         const screenButton = event.target.closest('[data-screen]');
         const goButton = event.target.closest('[data-go]');
         if (screenButton) render(screenButton.dataset.screen);
         if (goButton) render(goButton.dataset.go);
-        if (event.target.closest('[data-approve]')) { approvalState = 'approved'; render('approvals'); }
+        if (event.target.closest('[data-approve]')) { 
+          approvalState = 'approved'; 
+          render('approvals'); 
+        }
         if (event.target.closest('[data-reject]')) {
           content.innerHTML = '<section class="oc-panel"><h2>Email rejected</h2><p>Nothing was sent. The reason and decision were recorded in the audit history.</p></section>';
         }
@@ -446,19 +196,10 @@
         render('tasks');
       });
 
-        try {
-          render('today');
-          console.log('Console initialized successfully');
-        } catch (e) {
-          console.error('Failed to initialize console:', e);
-          content.innerHTML = '<div style="color: red; padding: 20px;">Error initializing console. Check browser console for details.</div>';
-        }
-      } catch (e) {
-        console.error('Fatal error in console:', e);
-      }
-    })();
+      // Initial render
+      render('today');
+      console.log('Console initialized successfully');
+    }
   </script>
-</div>
-
 </body>
 </html>
