@@ -4,7 +4,9 @@ An interactive owner console UI component with a modern design system featuring 
 
 ## Live Demo
 
-View the live demo on GitHub Pages: [Owner Console](https://janiloo.github.io/owner-console/owner-console.html)
+View the live demo on GitHub Pages: [Owner Console](https://janiloo.github.io/owner-console/)
+
+The site is automatically deployed to GitHub Pages on every push to the main branch via GitHub Actions.
 
 ## Features
 
@@ -13,12 +15,21 @@ View the live demo on GitHub Pages: [Owner Console](https://janiloo.github.io/ow
 - Modern color scheme with semantic color variables
 - Clean, accessible UI components
 - Interactive dashboard interface
+- Automatic GitHub Pages deployment
 
 ## Files
 
 - `owner-console.html` - The main interactive component
-- `owner` - Supporting data or configuration file
+- `.github/workflows/pages.yml` - GitHub Pages deployment configuration
 
 ## Usage
 
-Open `owner-console.html` in your browser to view the component.
+### Local Development
+Open `owner-console.html` in your browser to view the component locally.
+
+### Live Demo
+Visit the [live demo](https://janiloo.github.io/owner-console/) hosted on GitHub Pages.
+
+## Deployment
+
+This repository is automatically deployed to GitHub Pages via GitHub Actions. Any push to the `main` branch will trigger a deployment.
